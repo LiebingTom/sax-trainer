@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import com.example.saxtrainer.core.designsystem.component.AnswerOption
 import com.example.saxtrainer.core.designsystem.component.AnswerState
 import com.example.saxtrainer.core.designsystem.component.MusicalNoteView
@@ -532,6 +533,15 @@ private fun Actions(
 
 
 private val PromptStaffSpacing = 16.dp
+
+/** Steps of room kept above and below the highest and lowest note the quiz can ask. */
+private const val PromptStaffMargin = 1
+
+/**
+ * The tallest the question's staff may grow. Room for low B flat up to high F sharp at full size;
+ * a wider pool shrinks the staff instead of pushing the answers down.
+ */
+private val PromptStaffMaxHeight = 176.dp
 private val OptionStaffSpacing = 9.dp
 private val PromptFingeringWidth = 110.dp
 private val OptionFingeringWidth = 64.dp
@@ -626,21 +636,37 @@ private fun QuestionSubject(
     when (question) {
         // Sized for every note the quiz can ask about, so the band does not change height when a
         // note that hangs below the staff comes up.
-        is NoteToFingering, is NoteToName, is NoteAndFingering -> MusicalStaffView(
-            sequence = ToneSequence.of(question.note),
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.primary,
-            staffColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            lineSpacing = PromptStaffSpacing,
-            prefix = StaffPrefix.Treble,
-            fillWidth = true,
-            // A question is one note held up to be read, not a piece of music: no closing bar, and
-            // the same room kept for an accidental whichever note is asked, so it does not shift.
-            closingBar = false,
-            centerMusic = true,
-            reserveAccidentals = true,
-            stepRange = reservedWrittenStepRange(pool.ifEmpty { listOf(question.note) }),
-        )
+        is NoteToFingering, is NoteToName, is NoteAndFingering -> {
+            // Only a little air around the pool: the note shown is the note asked, nothing strays
+            // from it the way a played note does, so the wide margin a played note needs would only
+            // push the answers off the screen.
+            val stepRange = reservedWrittenStepRange(
+                pool.ifEmpty { listOf(question.note) },
+                margin = PromptStaffMargin,
+            )
+            // A pool that reaches far above and below the staff is drawn smaller rather than
+            // taller, so the answers still fit underneath without scrolling.
+            val lineSpacing = min(
+                PromptStaffSpacing,
+                PromptStaffMaxHeight / ((stepRange.last - stepRange.first) / 2f),
+            )
+            MusicalStaffView(
+                sequence = ToneSequence.of(question.note),
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.primary,
+                staffColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineSpacing = lineSpacing,
+                prefix = StaffPrefix.Treble,
+                fillWidth = true,
+                // A question is one note held up to be read, not a piece of music: no closing bar,
+                // and the same room kept for an accidental whichever note is asked, so it does not
+                // shift.
+                closingBar = false,
+                centerMusic = true,
+                reserveAccidentals = true,
+                stepRange = stepRange,
+            )
+        }
 
         is FingeringToNote -> SaxophoneFingeringView(
             fingering = question.fingering,

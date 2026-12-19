@@ -42,7 +42,7 @@ class MetronomeEngine(
     private var targetBpm = Metronome.DEFAULT_BPM
 
     @Volatile
-    private var accentFirstBeat = true
+    private var beatSounds: List<BeatSound> = emptyList()
 
     @Volatile
     private var halfBeatSound = true
@@ -60,8 +60,8 @@ class MetronomeEngine(
         _state.value = _state.value.copy(beatsPerBar = signature.beatsPerBar)
     }
 
-    override fun setAccentFirstBeat(enabled: Boolean) {
-        accentFirstBeat = enabled
+    override fun setBeatSounds(sounds: List<BeatSound>) {
+        beatSounds = sounds.toList()
     }
 
     override fun setHalfBeatSound(enabled: Boolean) {
@@ -150,10 +150,12 @@ class MetronomeEngine(
                     if (framesToNextEvent <= 0.0) {
                         if (subPhase == 0) {
                             val beat = beatInBar
-                            activeClick = if (beat == 0 && accentFirstBeat) {
-                                clicks.accentClick
-                            } else {
-                                clicks.normalClick
+                            // A silent beat is still enqueued below: it is counted and shown, only
+                            // not heard.
+                            activeClick = when (beatSoundOf(beatSounds, beat)) {
+                                BeatSound.ACCENT -> clicks.accentClick
+                                BeatSound.NORMAL -> clicks.normalClick
+                                BeatSound.SILENT -> null
                             }
                             enqueue(framesWritten + i, beat, isHalf = false)
                             lastBeat = beat

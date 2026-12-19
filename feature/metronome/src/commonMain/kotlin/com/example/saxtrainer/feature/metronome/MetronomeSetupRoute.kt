@@ -3,11 +3,16 @@ package com.example.saxtrainer.feature.metronome
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.saxtrainer.core.settings.ExerciseSetupRepository
 
 /**
+ * OUT OF USE: no longer reached from the app - its destination is commented out in the nav host,
+ * since everything but the half-beat choices is now set on [MetronomeRoute]. Kept for a return.
+ *
  * Stateful entry point of the metronome's settings screen. The app module navigates here and
  * supplies only [exerciseSetups], [onStart] and [onBack], so the feature stays independent of both
  * the navigation implementation and of the metronome practice screen it leads to.
@@ -27,6 +32,9 @@ fun MetronomeSetupRoute(
     },
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Back from the practice screen, which may have switched the bar length or the beat sounds.
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.reload() }
 
     MetronomeSetupScreen(
         state = state,

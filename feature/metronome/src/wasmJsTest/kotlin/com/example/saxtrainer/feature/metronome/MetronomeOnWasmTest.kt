@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import com.example.saxtrainer.core.audio.metronome.BeatSound
 import com.example.saxtrainer.core.audio.metronome.Metronome
 import com.example.saxtrainer.core.audio.metronome.MetronomeEngineState
 import com.example.saxtrainer.core.designsystem.theme.SaxTrainerTheme
@@ -109,7 +110,7 @@ private class FakeMetronome : Metronome {
         _state.value = _state.value.copy(beatsPerBar = signature.beatsPerBar)
     }
 
-    override fun setAccentFirstBeat(enabled: Boolean) = Unit
+    override fun setBeatSounds(sounds: List<BeatSound>) = Unit
 
     override fun setHalfBeatSound(enabled: Boolean) = Unit
 

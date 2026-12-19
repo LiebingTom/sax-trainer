@@ -105,7 +105,7 @@ class ActiveMetronomeTest {
             _state.value = _state.value.copy(beatsPerBar = signature.beatsPerBar)
         }
 
-        override fun setAccentFirstBeat(enabled: Boolean) = Unit
+        override fun setBeatSounds(sounds: List<BeatSound>) = Unit
 
         override fun setHalfBeatSound(enabled: Boolean) = Unit
 

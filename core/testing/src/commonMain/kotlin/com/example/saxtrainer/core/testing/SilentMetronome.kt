@@ -1,5 +1,6 @@
 package com.example.saxtrainer.core.testing
 
+import com.example.saxtrainer.core.audio.metronome.BeatSound
 import com.example.saxtrainer.core.audio.metronome.Metronome
 import com.example.saxtrainer.core.audio.metronome.MetronomeEngineState
 import com.example.saxtrainer.core.music.TimeSignature
@@ -28,7 +29,7 @@ class SilentMetronome : Metronome {
     }
 
     // No sound to accent either way, so there is nothing to keep.
-    override fun setAccentFirstBeat(enabled: Boolean) = Unit
+    override fun setBeatSounds(sounds: List<BeatSound>) = Unit
 
     override fun setHalfBeatSound(enabled: Boolean) = Unit
 

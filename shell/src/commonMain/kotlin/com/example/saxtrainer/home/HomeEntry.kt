@@ -123,9 +123,9 @@ private val metronome = HomeEntry(
     title = "Metronome",
     description = "Steady click with accented downbeat and tap tempo.",
     icon = IconSource.Vector(SaxTrainerIcons.Metronome),
-    // Its settings screen, not the click itself: that is where the time signature is chosen and
-    // where the star lives, the one place a practice tool offers it.
-    route = SaxTrainerDestination.METRONOME_SETUP,
+    // Straight to the click: bar length, beat sounds and the star are all set there now. The
+    // settings screen it used to open (METRONOME_SETUP) is commented out in the nav host, not gone.
+    route = SaxTrainerDestination.METRONOME,
     trainerId = TrainerId.METRONOME,
 )
 

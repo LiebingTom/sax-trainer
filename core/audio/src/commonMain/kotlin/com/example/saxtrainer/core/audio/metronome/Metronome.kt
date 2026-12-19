@@ -21,8 +21,12 @@ interface Metronome {
     /** Takes effect from the bar that has not started yet, the same way a tempo change does. */
     fun setTimeSignature(signature: TimeSignature)
 
-    /** Whether beat one of the bar gets the accent click rather than the normal one. On by default. */
-    fun setAccentFirstBeat(enabled: Boolean)
+    /**
+     * How each beat of the bar sounds, beat one first. A beat the list does not reach sounds as
+     * [defaultBeatSound] says, so an empty list - the default - is beat one accented, the rest
+     * normal. Takes effect from the next beat not yet scheduled.
+     */
+    fun setBeatSounds(sounds: List<BeatSound>)
 
     /**
      * Whether the midpoint between one beat and the next is sounded with its own, softer click.

@@ -39,7 +39,7 @@ import com.example.saxtrainer.feature.reedlogbook.ReedHistoryRoute
 import com.example.saxtrainer.feature.reedlogbook.ReedLogbookRoute
 import com.example.saxtrainer.feature.reedlogbook.ReedSessionTileRoute
 import com.example.saxtrainer.feature.metronome.MetronomeRoute
-import com.example.saxtrainer.feature.metronome.MetronomeSetupRoute
+// import com.example.saxtrainer.feature.metronome.MetronomeSetupRoute // settings screen out of use, see METRONOME_SETUP below
 import com.example.saxtrainer.feature.notequiz.QuizRoute
 import com.example.saxtrainer.feature.notetrainer.NoteTrainerRoute
 import com.example.saxtrainer.feature.phrasequiz.PhraseQuizRoute
@@ -228,16 +228,20 @@ fun SaxTrainerNavHost(
                 )
             }
         }
-        composable(SaxTrainerDestination.METRONOME_SETUP) {
-            val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
-            MetronomeSetupRoute(
-                exerciseSetups = container.exerciseSetups,
-                isFavorite = TrainerId.METRONOME.name in settings.favorites,
-                onToggleFavorite = { wanted -> container.star(TrainerId.METRONOME, wanted) },
-                onStart = { navController.navigate(SaxTrainerDestination.METRONOME) },
-                onBack = { navController.popBackStack() },
-            )
-        }
+        // The metronome settings screen, out of use: everything it set is now set on the practice
+        // screen itself, except the half-beat click and marker, which keep what was last chosen.
+        // Kept rather than deleted in case it comes back - restore this and point the home entry's
+        // route at METRONOME_SETUP again.
+        // composable(SaxTrainerDestination.METRONOME_SETUP) {
+        //     val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
+        //     MetronomeSetupRoute(
+        //         exerciseSetups = container.exerciseSetups,
+        //         isFavorite = TrainerId.METRONOME.name in settings.favorites,
+        //         onToggleFavorite = { wanted -> container.star(TrainerId.METRONOME, wanted) },
+        //         onStart = { navController.navigate(SaxTrainerDestination.METRONOME) },
+        //         onBack = { navController.popBackStack() },
+        //     )
+        // }
         composable(SaxTrainerDestination.REED_LOGBOOK) {
             val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
             ReedLogbookRoute(
@@ -306,9 +310,12 @@ fun SaxTrainerNavHost(
             )
         }
         composable(SaxTrainerDestination.METRONOME) {
+            val settings by container.settingsRepository.settings.collectAsStateWithLifecycle()
             MetronomeRoute(
                 newMetronome = container.newMetronome,
                 exerciseSetups = container.exerciseSetups,
+                isFavorite = TrainerId.METRONOME.name in settings.favorites,
+                onToggleFavorite = { wanted -> container.star(TrainerId.METRONOME, wanted) },
                 onBack = { navController.popBackStack() },
                 active = container.activeMetronome,
                 playsInBackground = container.metronomePlaysInBackground,

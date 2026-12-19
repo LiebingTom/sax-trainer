@@ -17,8 +17,7 @@ import com.example.saxtrainer.core.settings.ExerciseSetupRepository
  * [newMetronome], [exerciseSetups] and [onBack], so the feature stays independent of both the
  * navigation implementation and of how a click is produced.
  *
- * Starring the metronome is offered on [MetronomeSetupRoute], the screen that leads here, not on
- * this one - a player mid-click has no business reaching for it.
+ * Starring is offered here too, since the settings screen that used to offer it is out of use.
  */
 @Composable
 fun MetronomeRoute(
@@ -26,6 +25,10 @@ fun MetronomeRoute(
     exerciseSetups: ExerciseSetupRepository,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Whether the player has starred the metronome. */
+    isFavorite: Boolean = false,
+    /** Stars or unstars it, or null where starring makes no sense. */
+    onToggleFavorite: ((Boolean) -> Unit)? = null,
     /** Where the open click is shown outside this screen, where the platform has such a place. */
     active: ActiveMetronome? = null,
     /**
@@ -55,11 +58,16 @@ fun MetronomeRoute(
         onNudgeBpm = viewModel::nudgeBpm,
         onTap = viewModel::tap,
         onSelectTimeSignature = viewModel::setTimeSignature,
+        onCycleBeatSound = viewModel::cycleBeatSound,
+        onToggleHalfBeatMarkers = { viewModel.setVisualizeHalfBeats(!state.visualizeHalfBeats) },
+        onToggleHalfBeatSound = { viewModel.setHalfBeatSound(!state.halfBeatSound) },
         // Leaving the metronome stops it at once, not when the screen has finished going.
         onBack = {
             viewModel.pause()
             onBack()
         },
         modifier = modifier,
+        isFavorite = isFavorite,
+        onToggleFavorite = onToggleFavorite,
     )
 }

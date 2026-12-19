@@ -65,7 +65,7 @@ class WebMetronome(
 
     private var running = false
     private var targetBpm = Metronome.DEFAULT_BPM
-    private var accentFirstBeat = true
+    private var beatSounds: List<BeatSound> = emptyList()
     private var halfBeatSound = true
     private var job: Job? = null
     private var context: AudioContextHandle? = null
@@ -85,8 +85,8 @@ class WebMetronome(
         _state.value = _state.value.copy(beatsPerBar = signature.beatsPerBar)
     }
 
-    override fun setAccentFirstBeat(enabled: Boolean) {
-        accentFirstBeat = enabled
+    override fun setBeatSounds(sounds: List<BeatSound>) {
+        beatSounds = sounds.toList()
     }
 
     override fun setHalfBeatSound(enabled: Boolean) {
@@ -156,8 +156,12 @@ class WebMetronome(
             while (nextEvent < now + LOOKAHEAD_SECONDS) {
                 if (!halfPhase) {
                     val beat = beatInBar
-                    val click = if (beat == 0 && accentFirstBeat) accent else normal
-                    playBufferAt(opened, click, nextEvent)
+                    // A silent beat is still queued below: it is counted and shown, only not heard.
+                    when (beatSoundOf(beatSounds, beat)) {
+                        BeatSound.ACCENT -> playBufferAt(opened, accent, nextEvent)
+                        BeatSound.NORMAL -> playBufferAt(opened, normal, nextEvent)
+                        BeatSound.SILENT -> Unit
+                    }
                     pendingTime.addLast(nextEvent)
                     pendingBeatInBar.addLast(beat)
                     pendingIsHalf.addLast(false)

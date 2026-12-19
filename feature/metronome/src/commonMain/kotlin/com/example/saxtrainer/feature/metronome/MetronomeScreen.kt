@@ -290,16 +290,16 @@ private fun BeatIndicator(
                 PulseCircle(
                     active = isRunning && beat == currentBeat,
                     size = Dimens.beatIndicatorSize,
-                    // A normal beat is the color of a selected button even at rest, so it stands
+                    // An accented beat is the color of a selected button even at rest, so it stands
                     // out from the others; when it sounds, only its size changes.
                     activeColor = when (sound) {
-                        BeatSound.NORMAL -> MaterialTheme.colorScheme.primary
-                        BeatSound.ACCENT -> MaterialTheme.colorScheme.secondary
+                        BeatSound.ACCENT -> MaterialTheme.colorScheme.primary
+                        BeatSound.NORMAL -> MaterialTheme.colorScheme.secondary
                         BeatSound.SILENT -> MaterialTheme.colorScheme.primary
                     },
                     inactiveColor = when (sound) {
-                        BeatSound.NORMAL -> MaterialTheme.colorScheme.primary
-                        BeatSound.ACCENT -> MaterialTheme.colorScheme.surfaceContainerHighest
+                        BeatSound.ACCENT -> MaterialTheme.colorScheme.primary
+                        BeatSound.NORMAL -> MaterialTheme.colorScheme.surfaceContainerHighest
                         BeatSound.SILENT -> MaterialTheme.colorScheme.primaryContainer
                     },
                     hollow = sound == BeatSound.SILENT,
